@@ -1,7 +1,9 @@
 import * as readline from "readline-sync";
 
 let inputJam: string = "";
+let inputJumlahMenu: string = "";
 let inputRuangan: string;
+let inputJamBooking: string = "";
 let namaRuangan: string = "";
 let inputNama: string = "";
 let hargaAwal: number = 0;
@@ -10,7 +12,6 @@ let hargaMenu: number = 0;
 let inputNIM: string = "";
 let levelMember: string = "";
 const panjangNIM: number = 15;
-
 
 //---------------------------------------------------------------------------------------------------------------------
 //=====================================================================================================================
@@ -73,7 +74,7 @@ function inputNIMValid(): string { // Function Loop Validasi NIM
   return inputNIM;
 }
 
-function pilihRuangan(): void { // Function Pilih Ruangan
+function pilihRuangan(): void { // Function Loop Pilih Ruangan
   const diskonJam: number = 0.1;
   let ruanganValid: boolean = false;
   let pilihanRuangan: number = 0;
@@ -152,6 +153,53 @@ function inputDurasiValid(): string { // Function Loop Validasi Durasi
   return inputJam;
 }
 
+function validasiJumlahMenu(): boolean { // Function Validasi Jumlah Menu
+  if (inputJumlahMenu.length === 0) {
+    return false;
+  } else if (Number(inputJumlahMenu) <= 0 ) {
+    return false;
+  } else if (!/^[0-9]+$/.test(inputJumlahMenu)) {
+    return false;
+  } else {
+  return true;
+  }
+} 
+
+function inputJumlahMenuValid(): string { // Function Loop Validasi Jumlah Menu
+  let jumlahMenuValid: boolean = false;
+  do {
+    inputJumlahMenu = readline.question("Masukkan Jumlah Menu : ");
+    jumlahMenuValid = validasiJumlahMenu();
+    if (!jumlahMenuValid) {
+      console.log(`Jumlah Menu tidak valid! Tidak boleh kosong/huruf dan harus lebih dari 0.`);
+    }
+  } while (!jumlahMenuValid);
+  return inputJumlahMenu;
+}
+
+function validasiJamBooking(): boolean { // Function Validasi Jam Booking
+  if (inputJamBooking.length === 0) {
+    return false;
+  } else if (Number(inputJamBooking) <= 0 || Number(inputJamBooking) > 24 ) {
+    return false;
+  } else if (!/^[0-9]+$/.test(inputJamBooking)) {
+    return false;
+  } else {
+  return true;
+  }
+} 
+
+function inputJamBookingValid(): string { // Function Loop Validasi Jam Booking
+  let jamBookingValid: boolean = false;
+  do {
+    inputJamBooking = readline.question("Masukkan start jam booking : ");
+    jamBookingValid = validasiJamBooking();
+    if (!jamBookingValid) {
+      console.log(`Jam booking tidak valid! Harus format 24 jam.`);
+    }
+  } while (!jamBookingValid);
+  return inputJamBooking;
+}
 
 function menuUtama(): void { //Function Menu Utama
   let pilihanMenu: string = "";
@@ -266,6 +314,7 @@ function cariIndexNIM(): number { // Function Cek NIM di Array
 console.log(`================================\nSelamat Datang di Warnet TI\n================================`);
 
 inputNamaValid();
+
 inputNIMValid();
 
 console.log(`Halo ${inputNama}! Berikut daftar ruangan beserta harganya :\n1. Regular (4000/jam)\n2. Gaming (7000/jam)\n3. VIP (10000/jam)\n(Diskon 10% jika durasi sewa > 3 jam)`);
@@ -277,9 +326,8 @@ pilihRuangan();
 
 console.log(`================================\nJam Booking, Masukkan dalam bentuk angka\n================================\n1-12 = Jam 1 Pagi-12 Siang\n13-24 = Jam 1 Siang-12 Malam\nContoh : 1 = Jam 1 Pagi, 13 = Jam 1 Siang\n(Diskon 5% jika booking jam pagi-siang)`);
 
-let inputJamBooking = readline.question("Masukkan Jam Booking : ");
+inputJamBookingValid();
 let jamBooking: number = Number(inputJamBooking);
-let hargaDiskonJamBooking: number;
 let bonusR: boolean = false;
 let bonusMenu: string = "";
 
@@ -315,7 +363,6 @@ if (namaRuangan === "VIP") {
 
 console.log(`================================\nPemesanan Menu WAJIB Minimal 1\n1. Susu (3000)\n2. Kopi (4000)\n3. Kentang Goreng (7000)\n4. Pisang Coklat (5000)`);
 
-let inputJumlahMenu = readline.question("Masukkan jumlah menu : ");
 let inputMenu = readline.question("Pilih menu : ");
 
 let menu: number = Number(inputMenu);
@@ -346,6 +393,8 @@ switch (menu) {
     console.log("Pilihan minuman tidak valid");
     process.exit();
 }
+
+inputJumlahMenuValid();
 
 let inputMember = readline.question("Apakah pelanggan member? (ya/tidak) : ");
 let isMember: boolean = false;
