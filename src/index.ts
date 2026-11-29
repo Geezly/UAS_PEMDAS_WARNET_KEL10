@@ -1,13 +1,16 @@
 import * as readline from "readline-sync";
 
-let inputJam: string;
+let inputJam: string = "";
 let inputRuangan: string;
+let namaRuangan: string = "";
 let inputNama: string = "";
+let hargaAwal: number = 0;
 let hargaAkhir: number;
 let hargaMenu: number = 0;
 let inputNIM: string = "";
 let levelMember: string = "";
 const panjangNIM: number = 15;
+
 
 //---------------------------------------------------------------------------------------------------------------------
 //=====================================================================================================================
@@ -29,17 +32,20 @@ function validasiNama(): boolean { // Function Validasi Nama
     return false;
   } else if (inputNama.length < 3) {
     return false;
-  }
+  } else if (!/^[a-zA-Z\s]+$/.test(inputNama)) {
+    return false;
+  } else {
   return true;
-}
+  }
+} 
 
 function inputNamaValid(): string { // Function Loop Validasi Nama
   let namaValid: boolean = false;
   do {
-    inputNama = readline.question("Masukkan Nama Pelanggan : ");
+    inputNama = readline.question("Masukkan Nama : ");
     namaValid = validasiNama();
     if (!namaValid) {
-      console.log(`Nama tidak valid! Tidak boleh kosong dan harus lebih dari 3 huruf.`);
+      console.log(`Nama tidak valid! Tidak boleh kosong/angka dan harus lebih dari 3 huruf.`);
     }
   } while (!namaValid);
   return inputNama;
@@ -48,8 +54,11 @@ function inputNamaValid(): string { // Function Loop Validasi Nama
 function validasiNIM(): boolean { // Function Validasi NIM
   if (inputNIM.length !== panjangNIM) {
     return false;
-  }
+  } else if (!/^[0-9]+$/.test(inputNIM)) {
+    return false;
+  } else {
   return true;
+  }
 }
 
 function inputNIMValid(): string { // Function Loop Validasi NIM
@@ -63,6 +72,86 @@ function inputNIMValid(): string { // Function Loop Validasi NIM
   } while (!NIMValid);
   return inputNIM;
 }
+
+function pilihRuangan(): void { // Function Pilih Ruangan
+  const diskonJam: number = 0.1;
+  let ruanganValid: boolean = false;
+  let pilihanRuangan: number = 0;
+
+
+  do {
+    inputRuangan = readline.question("Pilih ruangan (1-3) : ");
+    pilihanRuangan = Number(inputRuangan);
+
+    if (inputRuangan.length === 0) {
+      console.log("Pilihan ruangan tidak boleh kosong!");
+    } else if (pilihanRuangan < 0) {
+      console.log("Pilihan ruangan tidak boleh negatif!");
+    } else if (pilihanRuangan !== 1 && pilihanRuangan !== 2 && pilihanRuangan !== 3) {
+      console.log("Pilihan ruangan harus angka 1, 2, atau 3!");
+    } else {
+      ruanganValid = true;            
+    }
+  } while (!ruanganValid);
+
+  switch (pilihanRuangan) {
+    case 1:
+    namaRuangan = "Regular";
+    hargaAwal = 4000 * jam;
+    if (jam > 3) {
+      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
+    } else {
+      hargaAwal = hargaAwal;
+    }
+    break;
+  case 2:
+    namaRuangan = "Gaming";
+    hargaAwal = 7000 * jam;
+    if (jam > 3) {
+      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
+    } else {
+      hargaAwal = hargaAwal;
+    }
+    break;
+  case 3:
+    namaRuangan = "VIP";
+    hargaAwal = 10000 * jam;
+    if (jam > 3) {
+      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
+    } else {
+      hargaAwal = hargaAwal;
+    }
+    break;
+  default:
+      console.log("Pilihan ruangan tidak valid!")     // Sebagai syarat saja
+      break;
+  }
+}
+
+function validasiDurasi(): boolean { // Function Validasi Durasi
+  if (inputJam.length === 0) {
+    return false;
+  } else if (Number(inputJam) <= 0 ) {
+  return false;
+  } else if (!/^[0-9]+$/.test(inputJam)) {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+function inputDurasiValid(): string { // Function Loop Validasi Durasi
+  let DurasiValid: boolean = false;
+  do {
+    inputJam = readline.question(`Masukkan durasi bermain (jam) : `);
+    DurasiValid = validasiDurasi();
+    if (!DurasiValid) {
+      console.log(`Durasi tidak valid! Harus berupa angka positif dan tidak boleh kosong.`);
+    }
+  } while (!DurasiValid);
+  return inputJam;
+}
+
 
 function menuUtama(): void { //Function Menu Utama
   let pilihanMenu: string = "";
@@ -108,12 +197,12 @@ function menuUtama(): void { //Function Menu Utama
 }
 
 function pilihLevelMember(): void { // Function Pilih Level Member
-  let inputLevel: string = "";      
+  let inputLevel: string = "";
   let pilihanLevel: number = 0;
   let levelValid: boolean = false;
 
   do {
-    inputLevel = readline.question("Pilih level member (1. Newbie, 2. Pro, 3. Hackertzy) : ");
+    inputLevel = readline.question("Pilih ruangan : ");
     pilihanLevel = Number(inputLevel);
 
     if (inputLevel.length === 0) {
@@ -181,47 +270,10 @@ inputNIMValid();
 
 console.log(`Halo ${inputNama}! Berikut daftar ruangan beserta harganya :\n1. Regular (4000/jam)\n2. Gaming (7000/jam)\n3. VIP (10000/jam)\n(Diskon 10% jika durasi sewa > 3 jam)`);
 
-inputJam = readline.question("Masukkan durasi jam : ");
-let jam: number = Number(inputJam);
+inputDurasiValid();
+let jam: number = Number(inputJam)
 
-inputRuangan = readline.question("Pilih ruangan (1-3) : ");
-let ruangan: number = Number(inputRuangan);
-let namaRuangan: string = "";
-let hargaAwal: number;
-const diskonJam: number = 0.1;
-
-switch (ruangan) {
-  case 1:
-    namaRuangan = "Regular";
-    hargaAwal = 4000 * jam;
-    if (jam > 3) {
-      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
-    } else {
-      hargaAwal = hargaAwal;
-    }
-    break;
-  case 2:
-    namaRuangan = "Gaming";
-    hargaAwal = 7000 * jam;
-    if (jam > 3) {
-      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
-    } else {
-      hargaAwal = hargaAwal;
-    }
-    break;
-  case 3:
-    namaRuangan = "VIP";
-    hargaAwal = 10000 * jam;
-    if (jam > 3) {
-      hargaAwal = hargaAwal - (hargaAwal * diskonJam);
-    } else {
-      hargaAwal = hargaAwal;
-    }
-    break;
-  default:
-    console.log("Pilihan ruangan tidak valid!");
-    process.exit(); 
-}
+pilihRuangan();
 
 console.log(`================================\nJam Booking, Masukkan dalam bentuk angka\n================================\n1-12 = Jam 1 Pagi-12 Siang\n13-24 = Jam 1 Siang-12 Malam\nContoh : 1 = Jam 1 Pagi, 13 = Jam 1 Siang\n(Diskon 5% jika booking jam pagi-siang)`);
 
