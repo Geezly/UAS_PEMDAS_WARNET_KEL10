@@ -4,11 +4,9 @@ let inputJam: string = "";
 let inputJumlahMenu: string = "";
 let inputRuangan: string;
 let inputJamBooking: string = "";
-let inputMenu: string = "";
 let namaRuangan: string = "";
 let inputNama: string = "";
 let hargaAwal: number = 0;
-let jumlahMenu: number = 0;
 let hargaAkhir: number;
 let hargaMenu: number = 0;
 let inputNIM: string = "";
@@ -179,53 +177,6 @@ function inputJumlahMenuValid(): string { // Function Loop Validasi Jumlah Menu
   return inputJumlahMenu;
 }
 
-function pilihMenu(): void {
-let pilihanMenu: number = 0;
-let menuValid: boolean = false;
-
- do {
-    inputMenu = readline.question("Pilih menu (1-4) : ");
-    pilihanMenu = Number(inputMenu);
-
-    if (inputRuangan.length === 0) {
-      console.log("Pilihan menu tidak boleh kosong!");
-    } else if (pilihanMenu < 0) {
-      console.log("Pilihan menu tidak boleh negatif!");
-    } else if (pilihanMenu !== 1 && pilihanMenu !== 2 && pilihanMenu !== 3 && pilihanMenu !== 4) {
-      console.log("Pilihan menu harus angka 1 sampai 4!");
-    } else {
-      menuValid = true;            
-    }
-  } while (!menuValid);
-
-
-switch (pilihanMenu) {
-  case 1:
-    hargaMenu = 3000 * jumlahMenu;
-    if (hargaMenu > 3000)
-      hargaMenu = hargaMenu - 1000;
-    break;
-  case 2:
-    hargaMenu = 4000 * jumlahMenu;
-    if (hargaMenu > 4000)
-      hargaMenu = hargaMenu - 1000;
-    break;
-  case 3:
-    hargaMenu = 7000 * jumlahMenu;
-    if (hargaMenu > 7000)
-      hargaMenu = hargaMenu - 1000;
-    break;
-  case 4:
-    hargaMenu = 5000 * jumlahMenu;
-    if (hargaMenu > 5000)
-      hargaMenu = hargaMenu - 1000;
-    break;
-  default:
-    console.log("Pilihan menu tidak valid");
-    break;
-  }
-}
-
 function validasiJamBooking(): boolean { // Function Validasi Jam Booking
   if (inputJamBooking.length === 0) {
     return false;
@@ -258,37 +209,29 @@ function menuUtama(): void { //Function Menu Utama
     console.log("MENU UTAMA PENGATURAN MEMBER WARNET TI");
     console.log(`=======================================`);
     console.log("1. Tambah Member");
-    console.log("2. Lihat Member");
-    console.log("3. Ubah Member");
-    console.log("4. Hapus Member");
-    console.log("5. Cari Member");
+    console.log("2. Hapus Member");
+    console.log("3. Cari Member");
     console.log("0. Keluar");
 
     console.log(`================================`);
 
-    pilihanMenu = readline.question("Pilih menu (0-5) : ");
+    pilihanMenu = readline.question("Pilih menu (0-3) : ");
     switch (pilihanMenu) {
       case "1":
         console.log("Menu Tambah Member dipilih.");
         tambahMember();
         break;
       case "2":
-        console.log("Menu Lihat Member dipilih.");
-        break;
-      case "3":
-        console.log("Menu Ubah Member dipilih.");
-        break;
-      case "4":
         console.log("Menu Hapus Member dipilih.");
         break;
-      case "5":
+      case "3":
         console.log("Menu Cari Member dipilih.");
         break;
       case "0":
         console.log("Anda keluar dari mode pengaturan member!");
         break;
       default:
-        console.log("Pilihan tidak valid! Masukkan angka 0-5.");
+        console.log("Pilihan tidak valid! Masukkan angka 0-3.");
     }
   } while (pilihanMenu !== "0");
 }
@@ -299,8 +242,7 @@ function pilihLevelMember(): void { // Function Pilih Level Member
   let levelValid: boolean = false;
 
   do {
-    console.log(`1. Newbie \n2. Pro \n3. Hackertzy`)
-    inputLevel = readline.question("Pilih level member : ");
+    inputLevel = readline.question("Pilih ruangan : ");
     pilihanLevel = Number(inputLevel);
 
     if (inputLevel.length === 0) {
@@ -337,7 +279,7 @@ function tambahMember(): void { // Function Create Member
   console.log("===== TAMBAH MEMBER =====");
 
    if (cariIndexNIM() !== -1) {
-        console.log("Member sudah terdaftar! Jika ingin update level member silahkan ke menu 3. ");
+        console.log("Member sudah terdaftar!");
         return;
     }
   pilihLevelMember(); //
@@ -413,11 +355,38 @@ if (namaRuangan === "VIP") {
 
 console.log(`================================\nPemesanan Menu WAJIB Minimal 1\n1. Susu (3000)\n2. Kopi (4000)\n3. Kentang Goreng (7000)\n4. Pisang Coklat (5000)`);
 
-inputJumlahMenuValid();
-jumlahMenu = Number(inputJumlahMenu);
-pilihMenu();
+let inputMenu = readline.question("Pilih menu : ");
 
-menuUtama();
+let menu: number = Number(inputMenu);
+let jumlahMenu: number = Number(inputJumlahMenu);
+
+switch (menu) {
+  case 1:
+    hargaMenu = 3000 * jumlahMenu;
+    if (hargaMenu > 3000)
+      hargaMenu = hargaMenu - 1000;
+    break;
+  case 2:
+    hargaMenu = 4000 * jumlahMenu;
+    if (hargaMenu > 4000)
+      hargaMenu = hargaMenu - 1000;
+    break;
+  case 3:
+    hargaMenu = 7000 * jumlahMenu;
+    if (hargaMenu > 7000)
+      hargaMenu = hargaMenu - 1000;
+    break;
+  case 4:
+    hargaMenu = 5000 * jumlahMenu;
+    if (hargaMenu > 5000)
+      hargaMenu = hargaMenu - 1000;
+    break;
+  default:
+    console.log("Pilihan minuman tidak valid");
+    process.exit();
+}
+
+inputJumlahMenuValid();
 
 let inputMember = readline.question("Apakah pelanggan member? (ya/tidak) : ");
 let isMember: boolean = false;
