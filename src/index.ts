@@ -261,6 +261,8 @@ function menuUtama(): void { //Function Menu Utama
     console.log("1. Tambah Member");
     console.log("2. Lihat Member");
     console.log("3. Ubah Member");
+    console.log("4. Hapus Member");
+    console.log("5. Cari Member");
     console.log("0. Keluar");
 
     console.log(`================================`);
@@ -278,6 +280,12 @@ function menuUtama(): void { //Function Menu Utama
       case "3":
         console.log("Menu Ubah Member dipilih.");
         ubahMember();
+        break;
+      case "4":
+        console.log("Menu Hapus Member dipilih.");
+        break;
+      case "5":
+        console.log("Menu Cari Member dipilih.");
         break;
       case "0":
         console.log("Anda keluar dari mode pengaturan member!");
