@@ -38,14 +38,20 @@ let inputJam = "";
 let inputJumlahMenu = "";
 let inputRuangan;
 let inputJamBooking = "";
+let inputMenu = "";
 let namaRuangan = "";
 let inputNama = "";
 let hargaAwal = 0;
+let jumlahMenu = 0;
 let hargaAkhir;
 let hargaMenu = 0;
 let inputNIM = "";
 let levelMember = "";
 const panjangNIM = 15;
+let inputKataKunci = "";
+let filterLevel = "Semua Member";
+let jumlahHasil = 0;
+let inputHapus = "";
 //---------------------------------------------------------------------------------------------------------------------
 //=====================================================================================================================
 //=============Database (Array)=============
@@ -209,6 +215,51 @@ function inputJumlahMenuValid() {
     } while (!jumlahMenuValid);
     return inputJumlahMenu;
 }
+function pilihMenu() {
+    let pilihanMenu = 0;
+    let menuValid = false;
+    do {
+        inputMenu = readline.question("Pilih menu (1-4) : ");
+        pilihanMenu = Number(inputMenu);
+        if (inputMenu.length === 0) {
+            console.log("Pilihan menu tidak boleh kosong!");
+        }
+        else if (pilihanMenu < 0) {
+            console.log("Pilihan menu tidak boleh negatif!");
+        }
+        else if (pilihanMenu !== 1 && pilihanMenu !== 2 && pilihanMenu !== 3 && pilihanMenu !== 4) {
+            console.log("Pilihan menu harus angka 1 sampai 4!");
+        }
+        else {
+            menuValid = true;
+        }
+    } while (!menuValid);
+    switch (pilihanMenu) {
+        case 1:
+            hargaMenu = 3000 * jumlahMenu;
+            if (hargaMenu > 3000)
+                hargaMenu = hargaMenu - 1000;
+            break;
+        case 2:
+            hargaMenu = 4000 * jumlahMenu;
+            if (hargaMenu > 4000)
+                hargaMenu = hargaMenu - 1000;
+            break;
+        case 3:
+            hargaMenu = 7000 * jumlahMenu;
+            if (hargaMenu > 7000)
+                hargaMenu = hargaMenu - 1000;
+            break;
+        case 4:
+            hargaMenu = 5000 * jumlahMenu;
+            if (hargaMenu > 5000)
+                hargaMenu = hargaMenu - 1000;
+            break;
+        default:
+            console.log("Pilihan menu tidak valid");
+            break;
+    }
+}
 function validasiJamBooking() {
     if (inputJamBooking.length === 0) {
         return false;
@@ -241,27 +292,39 @@ function menuUtama() {
         console.log("MENU UTAMA PENGATURAN MEMBER WARNET TI");
         console.log(`=======================================`);
         console.log("1. Tambah Member");
-        console.log("2. Hapus Member");
-        console.log("3. Cari Member");
+        console.log("2. Lihat Member");
+        console.log("3. Ubah Member");
+        console.log("4. Hapus Member");
+        console.log("5. Cari Member");
         console.log("0. Keluar");
         console.log(`================================`);
-        pilihanMenu = readline.question("Pilih menu (0-3) : ");
+        pilihanMenu = readline.question("Pilih menu (0-5) : ");
         switch (pilihanMenu) {
             case "1":
                 console.log("Menu Tambah Member dipilih.");
                 tambahMember();
                 break;
             case "2":
-                console.log("Menu Hapus Member dipilih.");
+                console.log("Menu Lihat Member dipilih.");
+                lihatMember();
                 break;
             case "3":
+                console.log("Menu Ubah Member dipilih.");
+                ubahMember();
+                break;
+            case "4":
+                console.log("Menu Hapus Member dipilih.");
+                hapusMember();
+                break;
+            case "5":
                 console.log("Menu Cari Member dipilih.");
+                cariMember();
                 break;
             case "0":
                 console.log("Anda keluar dari mode pengaturan member!");
                 break;
             default:
-                console.log("Pilihan tidak valid! Masukkan angka 0-3.");
+                console.log("Pilihan tidak valid! Masukkan angka 0-5.");
         }
     } while (pilihanMenu !== "0");
 }
@@ -270,7 +333,8 @@ function pilihLevelMember() {
     let pilihanLevel = 0;
     let levelValid = false;
     do {
-        inputLevel = readline.question("Pilih ruangan : ");
+        console.log(`1. Newbie \n2. Pro \n3. Hackertzy`);
+        inputLevel = readline.question("Pilih level member : ");
         pilihanLevel = Number(inputLevel);
         if (inputLevel.length === 0) {
             console.log("Pilihan level tidak boleh kosong!");
@@ -306,7 +370,7 @@ function pilihLevelMember() {
 function tambahMember() {
     console.log("===== TAMBAH MEMBER =====");
     if (cariIndexNIM() !== -1) {
-        console.log("Member sudah terdaftar!");
+        console.log("Member sudah terdaftar! Jika ingin update level member silahkan ke menu 3. ");
         return;
     }
     pilihLevelMember(); //
@@ -319,9 +383,194 @@ function tambahMember() {
     console.log(`NIM   : ${inputNIM}\nNama  : ${inputNama}\nLevel : ${levelMember}`);
     console.log(`Total member sekarang : ${member.length} orang`);
 }
+function lihatMember() {
+    console.log("===== DAFTAR MEMBER =====");
+    if (member.length === 0) {
+        console.log("Data member masih kosong.");
+        return;
+    }
+    console.log(`Total member : ${member.length} orang`);
+    console.log("No. NIM (ID Unik) | Nama | Level");
+    let nomor = 1;
+    for (const m of member) {
+        console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
+        nomor += 1;
+    }
+}
+function ubahMember() {
+    console.log("===== UBAH LEVEL MEMBER =====");
+    if (member.length === 0) {
+        console.log("Data member masih kosong, tidak ada yang bisa diubah.");
+        return;
+    }
+    // Simpan NIM pelanggan agar tidak tertimpa saat input
+    const nimPelanggan = inputNIM;
+    console.log("Masukkan NIM member yang ingin diubah levelnya.");
+    inputNIMValid();
+    const indexMember = cariIndexNIM();
+    const dataMember = member[indexMember]; // bisa undefined, jadi dicek dulu
+    if (indexMember === -1 || dataMember === undefined) {
+        console.log(`NIM ${inputNIM} tidak ditemukan.`);
+        inputNIM = nimPelanggan;
+        return;
+    }
+    console.log(`Data saat ini :\nNIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+    pilihLevelMember();
+    dataMember.levelMember = levelMember;
+    console.log("Level member berhasil diubah!");
+    console.log(`NIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+    // Kembalikan NIM pelanggan
+    inputNIM = nimPelanggan;
+}
 function cariIndexNIM() {
     const daftarNIM = member.map(m => m.inputNIM);
     return daftarNIM.indexOf(inputNIM);
+}
+function validasiHapus() {
+    if (inputHapus.length === 0) {
+        return false; // kosong ditolak
+    }
+    else if (inputHapus !== "y" && inputHapus !== "n") {
+        return false; // selain y atau n ditolak
+    }
+    else {
+        return true;
+    }
+}
+function inputHapusValid() {
+    let HapusValid = false; // penanda jawaban sudah benar atau belum
+    do {
+        // toLowerCase membuat "Y" dan "y" dianggap sama
+        inputHapus = readline.question("Yakin ingin menghapus member ini? (Y/N) : ").toLowerCase();
+        HapusValid = validasiHapus();
+        if (!HapusValid) {
+            console.log("Konfirmasi tidak valid! Jawab dengan Y atau N.");
+        }
+    } while (!HapusValid);
+    return inputHapus;
+}
+function hapusMember() {
+    console.log("===== HAPUS MEMBER =====");
+    if (member.length === 0) {
+        console.log("Data member masih kosong, tidak ada yang bisa dihapus.");
+        return;
+    }
+    const nimPelanggan = inputNIM;
+    console.log("Masukkan data member yang ingin dihapus.");
+    inputNIMValid();
+    const indexMember = cariIndexNIM();
+    const dataMember = member[indexMember]; // bisa undefined, jadi dicek dulu
+    if (indexMember === -1 || dataMember === undefined) {
+        console.log(`NIM ${inputNIM} tidak ditemukan.`);
+        return;
+    }
+    else {
+        console.log(`Data yang akan dihapus :\nNIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+    }
+    inputHapusValid();
+    if (inputHapus === "y") {
+        member.splice(indexMember, 1);
+        console.log("Member berhasil dihapus!");
+        console.log(`Total member sekarang : ${member.length} orang`);
+        // Kasus tepi: data terakhir ikut terhapus
+    }
+    else if (member.length === 0) {
+        console.log("Data member sekarang kosong.");
+    }
+    else {
+        console.log("Penghapusan dibatalkan, data tidak berubah.");
+    }
+    inputNIM = nimPelanggan;
+}
+function validasiKataKunci() {
+    if (inputKataKunci.length === 0) {
+        return false;
+    }
+    else if (inputKataKunci.length < 3) {
+        return false;
+    }
+    else if (!/^[a-zA-Z\s]+$/.test(inputKataKunci)) {
+        return false;
+    }
+    else {
+        return true;
+    }
+}
+function inputKataKunciValid() {
+    let kataKunciValid = false;
+    do {
+        inputKataKunci = readline.question("Masukkan nama yang dicari : ");
+        kataKunciValid = validasiKataKunci();
+        if (!kataKunciValid) {
+            console.log(`Nama tidak valid! Tidak boleh kosong/angka dan harus lebih dari 3 huruf.`);
+        }
+    } while (!kataKunciValid);
+    return inputKataKunci;
+}
+function pilihFilterLevel() {
+    let inputFilter = "";
+    let pilihanFilter = 0;
+    let filterValid = false;
+    do {
+        console.log(`Filter level :\n1. Semua level\n2. Newbie\n3. Pro\n4. Hackertzy`);
+        inputFilter = readline.question("Pilih filter level (1-4) : ");
+        pilihanFilter = Number(inputFilter);
+        if (inputFilter.length === 0) {
+            console.log("Pilihan filter tidak boleh kosong!");
+        }
+        else if (pilihanFilter < 0) {
+            console.log("Pilihan filter tidak boleh negatif!");
+        }
+        else if (pilihanFilter !== 1 && pilihanFilter !== 2 && pilihanFilter !== 3 && pilihanFilter !== 4) {
+            console.log("Pilihan filter harus angka 1 sampai 4!");
+        }
+        else {
+            filterValid = true;
+        }
+    } while (!filterValid);
+    switch (pilihanFilter) {
+        case 1:
+            filterLevel = "Semua Member";
+            break;
+        case 2:
+            filterLevel = "Newbie";
+            break;
+        case 3:
+            filterLevel = "Pro";
+            break;
+        case 4:
+            filterLevel = "Hackertzy";
+            break;
+        default:
+            filterLevel = "Semua";
+            break;
+    }
+}
+function cariMember() {
+    console.log("===== CARI MEMBER =====");
+    if (member.length === 0) {
+        console.log(`Data member masih kosong, belum ada yang bisa dicari.`);
+        return;
+    }
+    inputKataKunciValid();
+    pilihFilterLevel();
+    const kata = inputKataKunci.toLowerCase();
+    const hasil = member.filter(m => m.inputNama.toLowerCase().includes(kata)
+        && (filterLevel === "Semua Member" || m.levelMember === filterLevel));
+    jumlahHasil = hasil.length;
+    console.log(`\n===== HASIL PENCARIAN =====`);
+    console.log(`Kata kunci   : "${inputKataKunci}"\nFilter level : ${filterLevel}`);
+    if (jumlahHasil === 0) {
+        console.log("Tidak ada member yang cocok dengan pencarian tersebut.");
+    }
+    else {
+        console.log(`Ditemukan ${jumlahHasil} dari ${member.length} member:`);
+        let nomor = 1;
+        for (const m of hasil) {
+            console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
+            nomor += 1;
+        }
+    }
 }
 //=====================================================================================================================
 //---------------------------------------------------------------------------------------------------------------------
@@ -369,35 +618,10 @@ else {
     bonusR = false;
 }
 console.log(`================================\nPemesanan Menu WAJIB Minimal 1\n1. Susu (3000)\n2. Kopi (4000)\n3. Kentang Goreng (7000)\n4. Pisang Coklat (5000)`);
-let inputMenu = readline.question("Pilih menu : ");
-let menu = Number(inputMenu);
-let jumlahMenu = Number(inputJumlahMenu);
-switch (menu) {
-    case 1:
-        hargaMenu = 3000 * jumlahMenu;
-        if (hargaMenu > 3000)
-            hargaMenu = hargaMenu - 1000;
-        break;
-    case 2:
-        hargaMenu = 4000 * jumlahMenu;
-        if (hargaMenu > 4000)
-            hargaMenu = hargaMenu - 1000;
-        break;
-    case 3:
-        hargaMenu = 7000 * jumlahMenu;
-        if (hargaMenu > 7000)
-            hargaMenu = hargaMenu - 1000;
-        break;
-    case 4:
-        hargaMenu = 5000 * jumlahMenu;
-        if (hargaMenu > 5000)
-            hargaMenu = hargaMenu - 1000;
-        break;
-    default:
-        console.log("Pilihan minuman tidak valid");
-        process.exit();
-}
 inputJumlahMenuValid();
+jumlahMenu = Number(inputJumlahMenu);
+pilihMenu();
+menuUtama();
 let inputMember = readline.question("Apakah pelanggan member? (ya/tidak) : ");
 let isMember = false;
 let statusMember = inputMember.toLowerCase();
