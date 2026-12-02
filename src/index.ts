@@ -361,6 +361,60 @@ function tambahMember(): void { // Function Create Member
   console.log("Member baru berhasil ditambahkan!");
   console.log(`NIM   : ${inputNIM}\nNama  : ${inputNama}\nLevel : ${levelMember}`);
   console.log(`Total member sekarang : ${member.length} orang`);
+  isMember = true;                           
+  diskonMember = diskonLevel(levelMember);
+}
+
+function lihatMember(): void { // Function Read Member
+  console.log("===== DAFTAR MEMBER =====");
+
+  if (member.length === 0) {
+    console.log("Data member masih kosong.");
+    return;
+  }
+
+  console.log(`Total member : ${member.length} orang`);
+  console.log("No. NIM (ID Unik) | Nama | Level");
+  let nomor: number = 1;
+  for (const m of member) {
+    console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
+    nomor += 1;
+  }
+}
+
+function ubahMember(): void { // Function Update Level Member
+  console.log("===== UBAH LEVEL MEMBER =====");
+
+  if (member.length === 0) {
+    console.log("Data member masih kosong, tidak ada yang bisa diubah.");
+    return;
+  }
+
+  // Simpan NIM pelanggan agar tidak tertimpa saat input
+  const nimPelanggan: string = inputNIM;
+
+  console.log("Masukkan NIM member yang ingin diubah levelnya.");
+  inputNIMValid();
+
+  const indexMember: number = cariIndexNIM();
+  const dataMember = member[indexMember]; // bisa undefined, jadi dicek dulu
+
+  if (indexMember === -1 || dataMember === undefined) {
+    console.log(`NIM ${inputNIM} tidak ditemukan.`);
+    inputNIM = nimPelanggan;
+    return;
+  }
+
+  console.log(`Data saat ini :\nNIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+
+  pilihLevelMember();
+  dataMember.levelMember = levelMember;
+
+  console.log("Level member berhasil diubah!");
+  console.log(`NIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+
+  // Kembalikan NIM pelanggan
+  inputNIM = nimPelanggan;
 }
 
 function lihatMember(): void { // Function Read Member
@@ -421,6 +475,19 @@ function cariIndexNIM(): number { // Function Cek NIM di Array
     return daftarNIM.indexOf(inputNIM);
 }
 
+function diskonLevel(level: string): number { // Function Diskon Berdasarkan Level
+  switch (level) {
+    case "Newbie":
+      return 0.05;
+    case "Pro":
+      return 0.07;
+    case "Hackertzy":
+      return 0.1;
+    default:
+      return 0;
+  }
+}
+
 function validasiHapus(): boolean { // Function Validasi Hapus Member
   if (inputHapus.length === 0) {
     return false;                                  // kosong ditolak
@@ -460,6 +527,7 @@ function hapusMember(): void { // Function Delete Member
 
   if (indexMember === -1) {
     console.log(`NIM ${inputNIM} tidak ditemukan.`);
+    inputNIM = nimPelanggan; 
     return;
   } else {
     console.log(`Data yang akan dihapus :\nNIM   : ${member[indexMember].inputNIM}\nNama  : ${member[indexMember].inputNama}\nLevel : ${member[indexMember].levelMember}`);
@@ -568,6 +636,7 @@ function cariMember(): void { // Function Cari Member
   console.log(`\n===== HASIL PENCARIAN =====`);
   console.log(`Kata kunci   : "${inputKataKunci}"\nFilter level : ${filterLevel}`);
 
+  
   if (jumlahHasil === 0) {
     console.log("Tidak ada member yang cocok dengan pencarian tersebut.");
   } else {
@@ -578,11 +647,21 @@ function cariMember(): void { // Function Cari Member
       nomor += 1;
     }
   }
+
+  // Cek apakah pelanggan yang sedang dilayani ada di hasil pencarian
+  const dataPelanggan = hasil.find(m => m.inputNIM === inputNIM);
+
+  if (dataPelanggan !== undefined) {
+    isMember = true;
+    diskonMember = diskonLevel(dataPelanggan.levelMember);
+    console.log(`\nPelanggan ${dataPelanggan.inputNama} terdaftar sebagai member ${dataPelanggan.levelMember}!`);
+    console.log(`Diskon member ${diskonMember * 100}% akan diterapkan.`);
+  }
 }
 
 //===========================================================================================================================================================================
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-//=============Runngin Proram=============
+//=============Running Proram=============
 console.log(`================================\nSelamat Datang di Warnet TI\n================================`);
 
 inputNamaValid();
@@ -596,7 +675,7 @@ let jam: number = Number(inputJam)
 
 pilihRuangan();
 
-console.log(`================================\nJam Booking, Masukkan dalam bentuk angka\n================================\n1-12 = Jam 1 Pagi-12 Siang\n13-24 = Jam 1 Siang-12 Malam\nContoh : 1 = Jam 1 Pagi, 13 = Jam 1 Siang\n(Diskon 5% jika booking jam pagi-siang)`);
+console.log(`================================\nJam Booking, Masukkan dalam bentuk angka\n================================\n1-12 = Jam 1 Pagi-12 Siang\n13-24 = Jam 1 Siang-12 Malam\nContoh : 1 = Jam 1 Pagi, 13 = Jam 1 Siang`);
 
 inputJamBookingValid();
 let jamBooking: number = Number(inputJamBooking);
@@ -647,19 +726,12 @@ menuUtama();
 
 hargaAkhir = hargaAwal + hargaMenu;
 
-if (isMember === true && hargaAkhir <= 50000) {
+if (isMember === true && diskonMember > 0) {
   hargaAkhir -= hargaAkhir * diskonMember;
-  if (jamBooking > 12) {
-    console.log("Pelanggan mendapat voucher gratis 1 jam untuk booking selanjutnya spesial anniversary!");
-  }
-} else if (isMember === true && hargaAkhir > 50000) {
-  diskonMember = 0.07;
-  hargaAkhir -= hargaAkhir * diskonMember;
-  if (jamBooking > 12) {
-    console.log("Pelanggan mendapat voucher gratis 1 jam untuk booking selanjutnya spesial anniversary!");
-  }
-} else {
-  hargaAkhir = hargaAwal + hargaMenu;
+}
+
+if (isMember === true && jamBooking > 12) {
+  console.log("Pelanggan mendapat voucher gratis 1 jam untuk booking selanjutnya spesial anniversary!");
 }
 
 console.log(`================================`);
@@ -671,6 +743,7 @@ console.log(`Durasi    : ${jam} jam`);
 console.log("--------------------------------");
 console.log(`Biaya sewa: Rp${hargaAwal}`);
 console.log(`Biaya menu: Rp${hargaMenu}`);
+console.log(`Diskon    : ${diskonMember * 100}%`);  
 console.log("--------------------------------");
 console.log(`TOTAL     : Rp${hargaAkhir}`);
 console.log(`================================`);
