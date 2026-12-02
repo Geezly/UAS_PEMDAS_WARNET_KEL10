@@ -5,6 +5,7 @@ let inputJumlahMenu: string = "";
 let inputRuangan: string;
 let inputJamBooking: string = "";
 let inputMenu: string = "";
+let apakahMember: string = "";
 let namaRuangan: string = "";
 let inputNama: string = "";
 let hargaAwal: number = 0;
@@ -83,7 +84,8 @@ function inputNIMValid(): string { // Function Loop Validasi NIM
 }
 
 function pilihRuangan(): void { // Function Loop Pilih Ruangan
-  const diskonJam: number = 0.1;
+  let diskonJam: number = 10;
+  diskonJam /= 100;
   let ruanganValid: boolean = false;
   let pilihanRuangan: number = 0;
 
@@ -256,6 +258,29 @@ function inputJamBookingValid(): string { // Function Loop Validasi Jam Booking
   return inputJamBooking;
 }
 
+function validasiStatusMember(): boolean { // Function Validasi Status Member
+  if (apakahMember.length === 0) {
+    return false;                                  // kosong ditolak
+  } else if (apakahMember !== "ya" && apakahMember !== "tidak") {
+    return false;                                  // selain ya atau tidak ditolak
+  } else {
+    return true;
+  }
+}
+
+function inputStatusMemberValid(): string { // Function Loop Validasi Status Member
+  let statusValid: boolean = false;
+  do {
+    // toLowerCase membuat "Ya" dan "ya" dianggap sama
+    apakahMember = readline.question("Apakah pelanggan member? (ya/tidak) : ").toLowerCase();
+    statusValid = validasiStatusMember();
+    if (!statusValid) {
+      console.log("Status member tidak valid! Jawab dengan ya atau tidak.");
+    }
+  } while (!statusValid);
+  return apakahMember;
+}
+
 function menuUtama(): void { //Function Menu Utama
   let pilihanMenu: string = "";
 
@@ -272,7 +297,7 @@ function menuUtama(): void { //Function Menu Utama
 
     console.log(`================================`);
 
-    pilihanMenu = readline.question("Pilih menu (0-3) : ");
+    pilihanMenu = readline.question("Pilih menu (0-5) : ");
     switch (pilihanMenu) {
       case "1":
         console.log("Menu Tambah Member dipilih.");
@@ -298,7 +323,7 @@ function menuUtama(): void { //Function Menu Utama
         console.log("Anda keluar dari mode pengaturan member!");
         break;
       default:
-        console.log("Pilihan tidak valid! Masukkan angka 0-3.");
+        console.log("Pilihan tidak valid! Masukkan angka 0-5.");
     }
   } while (pilihanMenu !== "0");
 }
@@ -365,23 +390,6 @@ function tambahMember(): void { // Function Create Member
   diskonMember = diskonLevel(levelMember);
 }
 
-function lihatMember(): void { // Function Read Member
-  console.log("===== DAFTAR MEMBER =====");
-
-  if (member.length === 0) {
-    console.log("Data member masih kosong.");
-    return;
-  }
-
-  console.log(`Total member : ${member.length} orang`);
-  console.log("No. NIM (ID Unik) | Nama | Level");
-  let nomor: number = 1;
-  for (const m of member) {
-    console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
-    nomor += 1;
-  }
-}
-
 function ubahMember(): void { // Function Update Level Member
   console.log("===== UBAH LEVEL MEMBER =====");
 
@@ -432,53 +440,21 @@ function lihatMember(): void { // Function Read Member
     console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
     nomor += 1;
   }
-}
-
-function ubahMember(): void { // Function Update Level Member
-  console.log("===== UBAH LEVEL MEMBER =====");
-
-  if (member.length === 0) {
-    console.log("Data member masih kosong, tidak ada yang bisa diubah.");
-    return;
-  }
-
-  // Simpan NIM pelanggan agar tidak tertimpa saat input
-  const nimPelanggan: string = inputNIM;
-
-  console.log("Masukkan NIM member yang ingin diubah levelnya.");
-  inputNIMValid();
-
-  const indexMember: number = cariIndexNIM();
-  const dataMember = member[indexMember]; // bisa undefined, jadi dicek dulu
-
-  if (indexMember === -1 || dataMember === undefined) {
-    console.log(`NIM ${inputNIM} tidak ditemukan.`);
-    inputNIM = nimPelanggan;
-    return;
-  }
-
-  console.log(`Data saat ini :\nNIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
-
-  pilihLevelMember();
-  dataMember.levelMember = levelMember;
-
-  console.log("Level member berhasil diubah!");
-  console.log(`NIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
-
-  // Kembalikan NIM pelanggan
-  inputNIM = nimPelanggan;
 }
 
 function cariIndexNIM(): number { // Function Cek NIM di Array
-    const daftarNIM: string[] = member.map(m => m.inputNIM);
-
-    return daftarNIM.indexOf(inputNIM);
+  for (let i = 0; i < member.length; i++) {
+    if (member[i]?.inputNIM === inputNIM) {
+      return i;
+    }
+  }
+  return -1;
 }
 
 function diskonLevel(level: string): number { // Function Diskon Berdasarkan Level
   switch (level) {
     case "Newbie":
-      return 0.05;
+      return 5 / 100;
     case "Pro":
       return 0.07;
     case "Hackertzy":
@@ -682,16 +658,14 @@ let jamBooking: number = Number(inputJamBooking);
 let bonusR: boolean = false;
 let bonusMenu: string = "";
 
-if (namaRuangan === "VIP") {
+if (namaRuangan === "VIP" || namaRuangan === "Gaming") {          // level 1: ruangan berhak bonus
   bonusR = true;
-  if (bonusR === true && jamBooking > 12) {
-    bonusMenu = "Kopi";
-    console.log(`Pelanggan mendapat bonus anniversary diatas jam 12 yaitu ${bonusMenu}! Akan diantarkan ke meja.`);
-  }
-} else if (namaRuangan === "Gaming") {
-  bonusR = true;
-  if (bonusR === true && jamBooking > 12) {
-    bonusMenu = "Susu";
+  if (jamBooking >= 13) {                                          // level 2: booking di atas jam 12
+    if (namaRuangan === "VIP") {                                  // level 3: jenis bonus menu
+      bonusMenu = "Kopi";
+    } else {
+      bonusMenu = "Susu";
+    }
     console.log(`Pelanggan mendapat bonus anniversary diatas jam 12 yaitu ${bonusMenu}! Akan diantarkan ke meja.`);
   }
 } else {
@@ -704,22 +678,15 @@ inputJumlahMenuValid();
 jumlahMenu = Number(inputJumlahMenu);
 pilihMenu();
 
-let inputMember = readline.question("Apakah pelanggan member? (ya/tidak) : ");
-let statusMember: string = inputMember.toLowerCase();
+inputStatusMemberValid();
+let statusMember: string = apakahMember;
 
 if (statusMember === "ya") {
   isMember = true;
-  if (isMember === true) {
-    console.log(`Silahkan cek pelanggan tersebut pada data. Jika ada, tawarkan upgrade level member.`);
-  }
-} else if (statusMember === "tidak") {
-  isMember = false;
-  if (isMember === false) {
-    console.log(`Tawarkan member untuk mendaftar member.`);
-  }
+  console.log(`Silahkan cek pelanggan tersebut pada data. Jika terdaftar, tawarkan upgrade level member.`);
 } else {
-  console.log("Status yang anda masukkan tidak valid!");
-  process.exit();
+  isMember = false;
+  console.log(`Tawarkan pelanggan untuk mendaftar member.`);
 }
 
 menuUtama();
@@ -730,8 +697,13 @@ if (isMember === true && diskonMember > 0) {
   hargaAkhir -= hargaAkhir * diskonMember;
 }
 
-if (isMember === true && jamBooking > 12) {
+if (isMember === true && jamBooking >= 13) {
   console.log("Pelanggan mendapat voucher gratis 1 jam untuk booking selanjutnya spesial anniversary!");
+}
+
+let jamSelesai: number = (jamBooking + jam) % 24;
+if (jamSelesai === 0) {
+  jamSelesai = 24;
 }
 
 console.log(`================================`);
@@ -740,6 +712,7 @@ console.log(`================================`);
 console.log(`Nama      : ${inputNama}`);
 console.log(`Ruangan   : ${namaRuangan}`);
 console.log(`Durasi    : ${jam} jam`);
+console.log(`Jam main  : ${jamBooking} - ${jamSelesai}`);
 console.log("--------------------------------");
 console.log(`Biaya sewa: Rp${hargaAwal}`);
 console.log(`Biaya menu: Rp${hargaMenu}`);
@@ -748,4 +721,4 @@ console.log("--------------------------------");
 console.log(`TOTAL     : Rp${hargaAkhir}`);
 console.log(`================================`);
 console.log("Terima kasih, selamat bermain!");
-//heheq
+//hehe
