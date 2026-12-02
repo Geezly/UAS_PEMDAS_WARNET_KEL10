@@ -272,7 +272,7 @@ function menuUtama(): void { //Function Menu Utama
 
     console.log(`================================`);
 
-    pilihanMenu = readline.question("Pilih menu (0-5) : ");
+    pilihanMenu = readline.question("Pilih menu (0-3) : ");
     switch (pilihanMenu) {
       case "1":
         console.log("Menu Tambah Member dipilih.");
@@ -298,7 +298,7 @@ function menuUtama(): void { //Function Menu Utama
         console.log("Anda keluar dari mode pengaturan member!");
         break;
       default:
-        console.log("Pilihan tidak valid! Masukkan angka 0-5.");
+        console.log("Pilihan tidak valid! Masukkan angka 0-3.");
     }
   } while (pilihanMenu !== "0");
 }
@@ -363,6 +363,58 @@ function tambahMember(): void { // Function Create Member
   console.log(`Total member sekarang : ${member.length} orang`);
   isMember = true;                           
   diskonMember = diskonLevel(levelMember);
+}
+
+function lihatMember(): void { // Function Read Member
+  console.log("===== DAFTAR MEMBER =====");
+
+  if (member.length === 0) {
+    console.log("Data member masih kosong.");
+    return;
+  }
+
+  console.log(`Total member : ${member.length} orang`);
+  console.log("No. NIM (ID Unik) | Nama | Level");
+  let nomor: number = 1;
+  for (const m of member) {
+    console.log(`${nomor}. ${m.inputNIM} | ${m.inputNama} | ${m.levelMember}`);
+    nomor += 1;
+  }
+}
+
+function ubahMember(): void { // Function Update Level Member
+  console.log("===== UBAH LEVEL MEMBER =====");
+
+  if (member.length === 0) {
+    console.log("Data member masih kosong, tidak ada yang bisa diubah.");
+    return;
+  }
+
+  // Simpan NIM pelanggan agar tidak tertimpa saat input
+  const nimPelanggan: string = inputNIM;
+
+  console.log("Masukkan NIM member yang ingin diubah levelnya.");
+  inputNIMValid();
+
+  const indexMember: number = cariIndexNIM();
+  const dataMember = member[indexMember]; // bisa undefined, jadi dicek dulu
+
+  if (indexMember === -1 || dataMember === undefined) {
+    console.log(`NIM ${inputNIM} tidak ditemukan.`);
+    inputNIM = nimPelanggan;
+    return;
+  }
+
+  console.log(`Data saat ini :\nNIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+
+  pilihLevelMember();
+  dataMember.levelMember = levelMember;
+
+  console.log("Level member berhasil diubah!");
+  console.log(`NIM   : ${dataMember.inputNIM}\nNama  : ${dataMember.inputNama}\nLevel : ${dataMember.levelMember}`);
+
+  // Kembalikan NIM pelanggan
+  inputNIM = nimPelanggan;
 }
 
 function lihatMember(): void { // Function Read Member
@@ -696,4 +748,4 @@ console.log("--------------------------------");
 console.log(`TOTAL     : Rp${hargaAkhir}`);
 console.log(`================================`);
 console.log("Terima kasih, selamat bermain!");
-//hehe
+//heheq
