@@ -272,7 +272,7 @@ function menuUtama(): void { //Function Menu Utama
 
     console.log(`================================`);
 
-    pilihanMenu = readline.question("Pilih menu (0-5) : ");
+    pilihanMenu = readline.question("Pilih menu (0-3) : ");
     switch (pilihanMenu) {
       case "1":
         console.log("Menu Tambah Member dipilih.");
@@ -298,7 +298,7 @@ function menuUtama(): void { //Function Menu Utama
         console.log("Anda keluar dari mode pengaturan member!");
         break;
       default:
-        console.log("Pilihan tidak valid! Masukkan angka 0-5.");
+        console.log("Pilihan tidak valid! Masukkan angka 0-3.");
     }
   } while (pilihanMenu !== "0");
 }
@@ -675,4 +675,4 @@ console.log("--------------------------------");
 console.log(`TOTAL     : Rp${hargaAkhir}`);
 console.log(`================================`);
 console.log("Terima kasih, selamat bermain!");
-//hehe
+//heheq
