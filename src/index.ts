@@ -721,4 +721,4 @@ console.log("--------------------------------");
 console.log(`TOTAL     : Rp${hargaAkhir}`);
 console.log(`================================`);
 console.log("Terima kasih, selamat bermain!");
-//hehe
+//hehehe
